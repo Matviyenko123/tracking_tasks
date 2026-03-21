@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="task-header">
+    <h1><i class="fas fa-tasks"></i> Мої завдання</h1>
+    <a href="{% url 'task-create' %}" class="btn-create">
+        <i class="fas fa-plus"></i> Нове завдання
+    </a>
+</div>
+
+<div class="task-stats">
+    <div class="stat-card">
+        <span class="stat-number">{{ tasks|length }}</span>
+        <span class="stat-label">Всього</span>
+    </div>
+</div>
+
+<div class="task-grid">
+    {% for task in tasks %}
+        <article class="task-card priority-{{ task.priority }}">
+            <div class="task-card-header">
+                <span class="status-badge status-{{ task.status }}">
+                    {% if task.status == 'todo' %}
+                        <i class="fas fa-circle"></i> To Do
+                    {% elif task.status == 'in_progress' %}
+                        <i class="fas fa-spinner"></i> In Progress
+                    {% elif task.status == 'done' %}
+                        <i class="fas fa-check-circle"></i> Done
+                    {% else %}
+                        {{ task.status }}
+                    {% endif %}
+                </span>
+                <span class="priority-badge">
+                    {% if task.priority == 'high' %}
+                        <i class="fas fa-arrow-up"></i> High
+                    {% elif task.priority == 'medium' %}
+                        <i class="fas fa-minus"></i> Medium
+                    {% else %}
+                        <i class="fas fa-arrow-down"></i> Low
+                    {% endif %}
+                </span>
+            </div>
+            <a href="{% url 'task-detail' pk=task.id %}" class="task-title">
+                {{ task.title }}
+            </a>
+            <div class="task-card-footer">
+                <span class="deadline">
+                    <i class="far fa-calendar"></i>
+                    {{ task.deadline|date:"d M Y" }}
+                </span>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>Немає завдань</h3>
+            <p>Створіть своє перше завдання</p>
+            <a href="{% url 'task-create' %}" class="btn-create">
+                <i class="fas fa-plus"></i> Створити завдання
+            </a>
+        </div>
+    {% endfor %}
+</div>
+
+<style>
+    .task-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .task-header h1 {
+        margin-bottom: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .task-header h1::after {
+        display: none;
+    }
+
+    .task-header h1 i {
+        color: var(--accent);
+    }
+
+    .btn-create {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.875rem 1.5rem;
+        background: var(--accent);
+        color: white;
+        border-radius: 10px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-create:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px var(--accent-glow);
+        color: white;
+    }
+
+    .task-stats {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.25rem 1.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 600;
+        color: var(--accent);
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .task-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .task-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        transition: all 0.25s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .task-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        border-radius: 4px 0 0 4px;
+    }
+
+    .task-card.priority-high::before {
+        background: var(--danger);
+    }
+
+    .task-card.priority-medium::before {
+        background: var(--warning);
+    }
+
+    .task-card.priority-low::before {
+        background: var(--success);
+    }
+
+    .task-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-4px);
+        box-shadow: var(--shadow);
+    }
+
+    .task-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .status-badge {
+        font-size: 0.75rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 20px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    .status-badge.status-todo {
+        background: rgba(139, 139, 158, 0.15);
+        color: var(--text-secondary);
+    }
+
+    .status-badge.status-in_progress {
+        background: rgba(59, 130, 246, 0.15);
+        color: var(--accent);
+    }
+
+    .status-badge.status-done {
+        background: rgba(34, 197, 94, 0.15);
+        color: var(--success);
+    }
+
+    .priority-badge {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        background: var(--bg-hover);
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .task-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        text-decoration: none;
+        line-height: 1.4;
+        transition: color 0.2s ease;
+    }
+
+    .task-title:hover {
+        color: var(--accent);
+    }
+
+    .task-card-footer {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .deadline {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .deadline i {
+        color: var(--text-secondary);
+    }
+
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--bg-card);
+        border: 2px dashed var(--border);
+        border-radius: 16px;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+    }
+
+    .empty-state h3 {
+        font-size: 1.25rem;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 640px) {
+        .task-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
